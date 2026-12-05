@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Connection Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE bright, friendly exhibition stall for judges on phones: few words, air, playful motion
+   IDEA the six stall posters come alive: each topic is a band in its poster colour, with handwritten key lines like the paper poster
+   PICTURE a WebGL "connection" shader: six poster-coloured people that melt into one shape when they come close
+   COLOUR white board, near-black ink; coral, mustard, green, cyan, plum (berry), orange as each poster's colour
+   TYPE Manrope 800 titles + Manrope text, Caveat for handwritten lines
+   LAYOUT laptop: title row over a full-bleed shader, then bands (text left, try-it panel right); phone: title, shader, stacked panels */
+:root{color-scheme:light;--bg:#F8F0DA;--ink:#141414;--soft:#575757;--card:#FFFAEC;--line:#14141422;--acc:#ff6b5b;--ok:#13804f;--bad:#c0283c;
+--t1:#ffe3de;--t2:#fcedc0;--t3:#d6f3e3;--t4:#d3f2f9;--t5:#f4dde9;--t6:#ffe6cf;--sk:#F1E5C8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hand{font-family:Caveat,cursive;font-weight:700}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,#ff6b5b,#f2b631,#3fbf7f,#2bb8d6,#9b3d6e,#ff8a2a);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nv{display:flex;align-items:center;gap:18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:inherit;white-space:nowrap;flex:none}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;text-decoration:none;color:var(--soft);font-weight:600;font-size:14px;padding:10px 12px;border-radius:99px;transition:background .25s,color .25s}
+.links a:hover,.links a.on{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.nv{flex-direction:column;align-items:stretch;gap:2px;padding-block:8px 4px}.links{margin:0 -8px}.links a{padding:8px 10px}}
+.hero{padding-bottom:28px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font-size:clamp(48px,8.6vw,112px);letter-spacing:-.045em;line-height:.95}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+h1 .w>span{display:inline-block}
+.js h1 .w>span{transform:translateY(105%);animation:up .9s cubic-bezier(.2,.7,.1,1) forwards;animation-delay:calc(var(--i)*90ms + 100ms)}
+@keyframes up{to{transform:none}}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--soft);max-width:36em;margin-top:18px}
+.quote{font-size:clamp(28px,3.2vw,38px);line-height:1.1;border-left:3px solid var(--acc);padding-left:18px}
+.quote small{display:block;font:600 14px Manrope,sans-serif;color:var(--soft);margin-top:10px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;border:2px solid var(--ink);background:transparent;font-weight:800;text-decoration:none;color:var(--ink);isolation:isolate;transition:color .35s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.2,.7,.1,1);z-index:-1}
+.btn:hover,.btn.solid{color:var(--bg)}
+.btn:hover::before,.btn.solid::before{transform:none}
+.btn.solid:hover{color:var(--ink)}
+.btn.solid:hover::before{transform:scaleX(0);transform-origin:100% 50%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.fig{position:relative;height:clamp(360px,58svh,640px);touch-action:pan-y;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 25% 50%,#ff6b5b 0 12%,transparent 13%),radial-gradient(circle at 45% 45%,#f2b631 0 12%,transparent 13%),radial-gradient(circle at 63% 55%,#3fbf7f 0 11%,transparent 12%),radial-gradient(circle at 80% 48%,#2bb8d6 0 12%,transparent 13%)}
+.fig.gl{background:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.figfoot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.figfoot p{font-size:24px;line-height:1.15}
+h2{font-size:clamp(36px,5vw,58px)}
+.sec{background:var(--sk)}
+.bridge{display:flex;align-items:center;gap:0;margin-top:28px}
+.node{flex:none;display:grid;place-items:center;text-align:center;width:clamp(86px,13vw,124px);aspect-ratio:1;border-radius:50%;font-weight:800;font-size:clamp(14px,1.6vw,17px);line-height:1.15;padding:8px;transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.node:hover{transform:scale(1.07)}
+.node small{display:block;font-weight:600;font-size:13px;opacity:.8}
+.link{flex:1;height:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 14px);background-size:28px 4px;animation:flow 1.2s linear infinite;min-width:14px}
+@keyframes flow{to{background-position:28px 0}}
+.agrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.card{background:var(--card);border-radius:24px;padding:clamp(20px,3vw,30px);box-shadow:0 18px 40px -30px #0006}
+.card h3{font-size:22px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{padding:8px 14px;border-radius:99px;font-weight:600;font-size:15px;color:#141414;transition:transform .25s}
+.chip:hover{transform:translateY(-3px) rotate(-2deg)}
+.ex{background:var(--c)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.tg{display:flex;align-items:center;gap:14px;margin-bottom:20px;font-weight:800;font-size:15px}
+.ic{width:72px;height:72px;border-radius:22px;background:var(--k);display:grid;place-items:center;flex:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.ex:hover .ic{transform:rotate(-8deg) scale(1.05)}
+.ic svg{width:48px;height:48px}
+.mean{font-size:clamp(18px,1.8vw,20px);margin-top:16px;max-width:34em}
+.eg{margin-top:20px;padding:14px 18px;border-radius:16px;background:var(--card);border-left:5px solid var(--k)}
+.eg b{display:block;font-size:14px;color:var(--soft)}
+.key{display:inline;font-size:clamp(32px,4vw,44px);line-height:1.25;background:linear-gradient(var(--k),var(--k)) 0 88%/0% 38% no-repeat;transition:background-size 1.1s cubic-bezier(.2,.7,.1,1) .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 4px}
+.keyw{margin-top:28px}
+.in .key,html:not(.js) .key{background-size:100% 38%}
+.keys{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
+.keys li{display:flex;gap:12px;align-items:baseline}
+.keys li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--k);transform:translateY(-1px)}
+.side{display:grid;gap:16px}
+.panel{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,32px);box-shadow:0 18px 40px -28px #0006;transition:transform .5s cubic-bezier(.2,.7,.1,1),box-shadow .5s}
+.panel:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 30px 50px -30px #0007}
+.qh{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:var(--soft)}
+.qh span:last-child{white-space:nowrap}
+.bub{margin:16px 0 20px;padding:18px 20px;background:var(--c);border-radius:20px 20px 20px 4px;font-family:Caveat,cursive;font-weight:700;font-size:clamp(25px,3vw,30px);line-height:1.15}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:transparent;font-weight:600;line-height:1.35;transition:border-color .25s,transform .25s,background .25s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateX(4px)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.ok{border-color:var(--ok);opacity:1;background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.no{border-color:var(--bad);opacity:1;background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.two{grid-template-columns:1fr 1fr}
+.two .opt{text-align:center}
+.fb{min-height:3.2em;margin-top:14px;font-weight:600}
+.fb b{color:var(--ok)}.fb i{font-style:normal;color:var(--bad);font-weight:800}
+.qn{display:flex;justify-content:flex-end;margin-top:6px}
+.ref{background:var(--card);border-radius:22px;padding:18px 20px;border:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.ref label{display:block;font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1.15;margin-bottom:10px}
+.ref label span{font:800 13px Manrope,sans-serif;display:block;color:var(--soft);margin-bottom:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:14px}
+.stat{background:var(--card);border-radius:24px;padding:24px;transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.stat:hover{transform:translateY(-6px) rotate(.6deg)}
+.num{display:block;font-size:clamp(48px,6vw,68px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.stat p{margin-top:12px}
+.src{display:block;margin-top:10px;font-size:13px;color:var(--soft)}
+.jarw{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:20px;align-items:center}
+.jar{width:100%;height:auto;overflow:visible}
+.jar .m{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.jar .m.drop{animation:drop .7s cubic-bezier(.3,1.3,.5,1) both}
+.jar .m.out{transform:translate(40px,80px);opacity:0}
+@keyframes drop{from{transform:translateY(-230px)}}
+.cnt{font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-.04em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.act{min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--line);background:var(--c);font-weight:600;font-size:15px;transition:transform .2s,border-color .2s,background .2s}
+.act:hover{border-color:var(--ink);transform:translateY(-2px)}
+.act:active{transform:scale(.95)}
+.act.brk{background:transparent;border-color:var(--bad);color:var(--bad)}
+.act[aria-pressed=true]{background:var(--k);border-color:var(--ink);color:#141414}
+.plan{margin-top:18px;font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:1.15;min-height:2.4em}
+textarea,input{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s}
+textarea:hover,input:hover{border-color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.form{display:grid;gap:12px}
+.form label{font-weight:600;font-size:14px}
+.acg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:36px}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:16px}
+.ring{width:140px;height:140px}
+.ring circle{fill:none;stroke-width:12}
+.ring .tr{stroke:var(--line)}
+.ring .pr{stroke:#3fbf7f;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .95s linear}
+.ring text{font:800 34px Manrope,sans-serif;fill:var(--ink)}
+.phase{font-weight:800;font-size:19px}
+.prompt{margin-top:16px;padding:14px 18px;border-radius:16px;background:var(--t3);font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.steps{margin:14px 0 0;padding-left:20px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px;margin-top:30px}
+.tn{position:relative;padding:20px 20px 22px;background:var(--c);border-radius:4px;transform:rotate(var(--r));box-shadow:0 12px 24px -20px #0009;transition:transform .4s cubic-bezier(.2,.7,.1,1);animation:pin .6s cubic-bezier(.3,1.4,.5,1) both}
+.tn:hover{transform:rotate(0) scale(1.03)}
+@keyframes pin{from{transform:scale(.6) rotate(-12deg);opacity:0}}
+.tn::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ff8a2a;box-shadow:0 2px 0 #0003}
+.tn .to{font-size:14px;font-weight:800}
+.tn .msg{font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1.1;margin-top:6px;overflow-wrap:anywhere}
+.tn .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:20px;opacity:.6}
+.tn .x:hover{opacity:1;background:#0001}
+.small{font-size:14px;color:var(--soft);margin-top:12px}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
+.note{padding:26px 24px 28px;background:var(--c);border-radius:6px;transform:rotate(var(--r));box-shadow:0 14px 30px -24px #0008;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.note:hover{transform:rotate(0) translateY(-6px) scale(1.015)}
+.note h3{font-family:Caveat,cursive;font-size:clamp(32px,4vw,42px);letter-spacing:0;font-weight:700}
+.note p{margin-top:10px}
+.ptitle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.ptitle h2{font-family:Caveat,cursive;font-size:clamp(44px,6.5vw,78px);letter-spacing:0;font-weight:700;line-height:.95}
+.heart{width:52px;height:52px;flex:none;animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.14)}45%{transform:scale(.98)}}
+.faq{display:grid;gap:10px;margin-top:30px;max-width:860px}
+details{background:var(--card);border-radius:20px;border:2px solid var(--line);transition:border-color .25s}
+details:hover,details[open]{border-color:var(--ink)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 20px;font-weight:800;font-size:18px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px;transition:transform .35s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 20px 20px;max-width:44em}
+details[open] p{animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
+.wg .card{border-top:6px solid var(--k)}
+.outs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.outs li{display:flex;gap:10px}
+.outs li::before{content:"✓";flex:none;font-weight:800;color:var(--ok)}
+.closing{font-size:clamp(40px,6vw,72px);line-height:1;margin-top:clamp(40px,6vw,72px);text-align:center}
+footer{border-top:1px solid var(--line)}
+.fg{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end}
+.fg p{color:var(--soft);font-size:15px}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform .9s cubic-bezier(.2,.7,.1,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+@media(max-width:900px){.hgrid,.exg,.agrid,.acg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pg,.wg{grid-template-columns:minmax(0,1fr)}.jarw{grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:14px}.panel{border-radius:22px}.two{grid-template-columns:1fr}.fig{height:clamp(320px,52svh,460px)}.heart{width:40px;height:40px}.ic{width:60px;height:60px;border-radius:18px}.ic svg{width:40px;height:40px}.ring{width:112px;height:112px}.timer{gap:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.js h1 .w>span{transform:none}.key{background-size:100% 38%}html{scroll-behavior:auto}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="Sections">
+  <div class="nv">
+    <a class="logo" href="#home"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#ff6b5b"/><circle cx="20" cy="10" r="8" fill="#2bb8d6" opacity=".85"/></svg>Human Connection Lab</a>
+    <div class="links">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#topics">6 Topics</a><a href="#poster">Our poster</a><a href="#matters">Why it matters</a>
+    </div>
+  </div>
+</nav>
+
+<header class="band hero" id="home">
+  <div class="wrap hgrid">
+    <div>
+      <h1 id="h1">Human Connection Lab</h1>
+      <p class="lede rv" style="--d:.5s">An exhibition on every kind of relationship: family, friends, classmates, teachers, partners, and the one we have with ourselves. Self and Society, Module 6.</p>
+      <div class="ctas rv" style="--d:.65s"><a class="btn solid" href="#topics">Explore the 6 topics</a><a class="btn" href="#poster">See our poster</a></div>
+    </div>
+    <p class="quote hand rv" style="--d:.8s">“Meaningful relationships begin with understanding.”<small>Module 6, Power of Relationships</small></p>
+  </div>
+</header>
+
+<div class="fig" id="fig" role="img" aria-label="Six coloured shapes, one for each topic, drifting and melting together when they come close"><canvas id="cv"></canvas></div>
+<div class="figfoot">
+  <p class="hand">Each colour is a person. Touch or drag, and watch them come together.</p>
+  <button class="btn" id="gather" aria-pressed="false">Bring everyone together</button>
+</div>
+
+<section class="band sec" id="about" style="margin-top:36px">
+  <div class="wrap agrid">
+    <div class="rv">
+      <h2>Why a lab?</h2>
+      <p class="mean">Because relationships can be observed, practised and improved. This stall explores every type of relationship, not only romantic ones.</p>
+      <div class="chips">
+        <span class="chip" style="background:#ff8f82">Family</span><span class="chip" style="background:#f2c14e">Friends</span><span class="chip" style="background:#6fd3a0">Classmates</span><span class="chip" style="background:#6ad0e6">Teachers</span><span class="chip" style="background:#e6a6c6">Partners</span><span class="chip" style="background:#ffad66">Ourselves</span>
+      </div>
+      <div class="bridge" aria-label="Self, connected through relationships, to society">
+        <div class="node" style="background:#ff8f82;color:#141414">Self<small>how I think, feel, behave</small></div><div class="link"></div>
+        <div class="node" style="background:var(--ink);color:var(--bg)">Relation&shy;ships<small>the bridge</small></div><div class="link"></div>
+        <div class="node" style="background:#6ad0e6;color:#141414">Society<small>the people around me</small></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card rv" style="--d:.1s"><h3>Connection to the subject</h3><p>Self is how I think, feel and behave. Society is the people around me. Relationships are the bridge between them.</p></div>
+      <div class="card rv" style="--d:.2s"><h3>Why this topic</h3><p>We experience relationships every day but are rarely taught how to handle them. That matters for college students making new friends while staying connected with family.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="topics">
+<section class="ex band" id="t1" style="--c:var(--t1);--k:#ff6b5b">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><circle cx="12" cy="20" r="5"/><circle cx="24" cy="16" r="6"/><circle cx="36" cy="20" r="5"/><path d="M3 40c0-7 4-11 9-11 3 0 5 1 6 3-2 2-3 5-3 8zM45 40c0-7-4-11-9-11-3 0-5 1-6 3 2 2 3 5 3 8zM14 42c0-8 4-13 10-13s10 5 10 13z"/></g><path d="M38 4l1.5 3.5L43 9l-3.5 1.5L38 14l-1.5-3.5L33 9l3.5-1.5z" fill="#ffe27a"/><path d="M9 6c-2-3-6-1-5 2 1 2 5 4 5 4s4-2 5-4c1-3-3-5-5-2z" fill="#141414"/></svg></div>Poster 1</div>
+      <h2>Why relationships matter</h2>
+      <p class="mean">They give us support, belonging and chances to grow.</p>
+      <div class="eg"><b>Example</b>Friends helping each other through exam stress.</div>
+      <p class="keyw"><span class="key hand">No one grows completely alone.</span></p>
+    </div>
+    <div class="side">
+      <div class="stats">
+        <div class="stat rv" style="--d:.1s"><span class="num" data-to="1938">1938</span><p>Harvard began following the same people through life. Its clearest finding: close relationships keep people happier and healthier than money or fame.</p><span class="src">Harvard Study of Adult Development</span></div>
+        <div class="stat rv" style="--d:.2s"><span class="num" data-to="50" data-suf="%">50%</span><p>Greater likelihood of survival for people with stronger social ties, across 148 studies and over 300,000 people.</p><span class="src">Holt-Lunstad et al., 2010</span></div>
+      </div>
+      <div class="ref rv"><label for="r1"><span>Reflect</span>Who is one person you can rely on, and why?</label><textarea id="r1" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="ex band" id="t2" style="--c:var(--t2);--k:#f2b631">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#141414"><circle cx="9" cy="16" r="6"/><path d="M0 44c0-9 4-15 9-15s9 6 9 15z"/><circle cx="39" cy="16" r="6"/><path d="M30 44c0-9 4-15 9-15s9 6 9 15z"/></g><path d="M24 33s-8-5-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-8 10-8 10z" fill="#ff7fa3"/></svg></div>Poster 2</div>
+      <h2>Empathy</h2>
+      <p class="mean">Understanding feelings from the other person’s point of view.</p>
+      <div class="eg"><b>Example</b>Understanding a friend’s disappointment after a failed test, instead of rushing to fix it.</div>
+      <p class="keyw"><span class="key hand">Feel with people, not just for them.</span></p>
+    </div>
+    <div class="side">
+      <div class="panel rv" style="--d:.1s" data-quiz="emp"></div>
+      <div class="ref rv"><label for="r2"><span>Reflect</span>When did someone understand you without you having to explain?</label><textarea id="r2" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="ex band" id="t3" style="--c:var(--t3);--k:#3fbf7f">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><circle cx="8" cy="18" r="5"/><path d="M0 42c0-8 3-14 8-14s8 6 8 14z"/><circle cx="40" cy="18" r="5"/><path d="M32 42c0-8 3-14 8-14s8 6 8 14z"/></g><g fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"><path d="M19 14c2 3 2 7 0 10"/><path d="M23 10c4 5 4 13 0 18"/><path d="M27 6c6 7 6 19 0 26"/></g></svg></div>Poster 3</div>
+      <h2>Active listening</h2>
+      <p class="mean">Listening to understand, not just to reply.</p>
+      <div class="eg"><b>Example</b>Keeping the phone away, not interrupting, and asking follow-up questions.</div>
+      <ul class="keys"><li>Phone face down.</li><li>Let them finish the sentence.</li><li>Reflect back: “So what you’re saying is…”</li></ul>
+      <p class="keyw"><span class="key hand">Listening is attention, not waiting for your turn.</span></p>
+    </div>
+    <div class="side">
+      <div class="panel rv" style="--d:.1s" data-quiz="lis"></div>
+      <div class="ref rv"><label for="r3"><span>Reflect</span>When did you last feel truly heard?</label><textarea id="r3" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="ex band" id="t4" style="--c:var(--t4);--k:#2bb8d6">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><rect x="3" y="8" width="13" height="22" rx="6"/><rect x="32" y="8" width="13" height="22" rx="6"/><rect x="6" y="28" width="7" height="14" rx="2"/><rect x="35" y="28" width="7" height="14" rx="2"/></g><path d="M18 24h12M21 20l-4 4 4 4M27 20l4 4-4 4" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Poster 4</div>
+      <h2>Healthy boundaries</h2>
+      <p class="mean">Limits that protect your time, space and feelings, while respecting other people’s.</p>
+      <div class="eg"><b>Example</b>“I need to study now. Can we talk at 8?”</div>
+      <p class="keyw"><span class="key hand">Saying no can also be respectful.</span></p>
+    </div>
+    <div class="side">
+      <div class="panel rv" style="--d:.1s" data-quiz="bnd"></div>
+      <div class="ref rv"><label for="r4"><span>Reflect</span>Have you ever found it hard to say no?</label><textarea id="r4" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="ex band" id="t5" style="--c:var(--t5);--k:#9b3d6e">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><circle cx="10" cy="15" r="5"/><circle cx="24" cy="13" r="5.5"/><circle cx="38" cy="15" r="5"/><path d="M3 44V30c0-5 3-8 7-8s7 3 7 8v14zM17 44V28c0-5 3-8 7-8s7 3 7 8v16zM31 44V30c0-5 3-8 7-8s7 3 7 8v14z"/></g><path d="M8 27c6-5 26-5 32 0" fill="none" stroke="#ffc6df" stroke-width="3" stroke-linecap="round"/></svg></div>Poster 5</div>
+      <h2>Friendship and trust</h2>
+      <p class="mean">Trust is built through honesty, reliability and keeping secrets safe.</p>
+      <div class="eg"><b>Example</b>Keeping a promise even when it is inconvenient.</div>
+      <p class="keyw"><span class="key hand" style="background-image:linear-gradient(#e9a9c9,#e9a9c9)">Trust takes time to build and little to break.</span></p>
+      <p class="small">Try the jar: small acts add one marble each. One broken promise loses six. The marble-jar idea comes from researcher Brené Brown.</p>
+    </div>
+    <div class="side">
+      <div class="panel rv" style="--d:.1s">
+        <div class="jarw">
+          <svg class="jar" id="jar" viewBox="0 0 240 300" aria-label="Trust jar"></svg>
+          <div><span class="cnt" id="cnt">9</span><p style="font-weight:600">marbles of trust</p><p class="small" id="jmsg" aria-live="polite"></p></div>
+        </div>
+        <div class="acts" id="acts">
+          <button class="act" data-v="1">Kept a secret</button><button class="act" data-v="1">Kept a promise</button><button class="act" data-v="1">Showed up when it mattered</button><button class="act" data-v="1">Said sorry first</button><button class="act" data-v="1">Told the truth when it was hard</button><button class="act brk" data-v="-6">Broke a promise</button>
+        </div>
+      </div>
+      <div class="ref rv"><label for="r5"><span>Reflect</span>What is one promise you kept even when it was inconvenient?</label><textarea id="r5" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section class="ex band" id="t6" style="--c:var(--t6);--k:#ff8a2a">
+  <div class="wrap exg">
+    <div class="rv">
+      <div class="tg"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 26s-10-6-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 7-10 13-10 13z" fill="#e3242b"/><path d="M2 26c4 0 7 2 9 6l3 5c2 3 5 5 10 5s8-2 10-5l3-5c2-4 5-6 9-6v8c-3 0-5 2-7 5-3 5-8 8-15 8S12 44 9 39c-2-3-4-5-7-5z" fill="#fff"/></svg></div>Poster 6</div>
+      <h2>Gratitude</h2>
+      <p class="mean">Noticing and appreciating what others do for us.</p>
+      <div class="eg"><b>Example</b>Thanking your parents, or the mess staff who feed the whole hostel every day.</div>
+      <p class="keyw"><span class="key hand">Appreciation makes people feel seen.</span></p>
+    </div>
+    <div class="side">
+      <div class="panel rv" style="--d:.1s">
+        <div class="qh"><span>Who keeps your day running?</span><span>Tap to choose</span></div>
+        <div class="acts" id="thx"><button class="act" aria-pressed="false">my parents</button><button class="act" aria-pressed="false">the mess staff</button><button class="act" aria-pressed="false">my roommate</button><button class="act" aria-pressed="false">a teacher</button><button class="act" aria-pressed="false">the cleaning staff</button><button class="act" aria-pressed="false">the security guard</button><button class="act" aria-pressed="false">a friend</button></div>
+        <p class="plan" id="plan" aria-live="polite">Pick a few people you rarely thank.</p>
+      </div>
+      <div class="ref rv"><label for="r6"><span>Reflect</span>Who would you like to thank today?</label><textarea id="r6" data-ref placeholder="Your answer stays on this device"></textarea></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="band" id="poster">
+  <div class="wrap">
+    <div class="ptitle rv"><svg class="heart" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29S2 20 2 10.5a7 7 0 0 1 14-1.5 7 7 0 0 1 14 1.5C30 20 16 29 16 29z" fill="#ff6a1f"/></svg><h2>My friends and family are what matters</h2></div>
+    <p class="lede rv">From our main exhibition poster.</p>
+    <div class="pg">
+      <article class="note rv" style="--c:var(--t4);--r:-1.2deg"><h3>Emotional support</h3><p>Both friends and family help us cope with difficult situations and emotions like sadness and anger, providing a sense of belonging and joy.</p></article>
+      <article class="note rv" style="--c:var(--t2);--r:1deg;--d:.1s"><h3>The importance of family</h3><p>Family provides love, support and reassurance, helping us through life’s challenges. Despite occasional annoyances, the bond with family is crucial for our happiness.</p></article>
+      <article class="note rv" style="--c:var(--t3);--r:.8deg"><h3>Love over material wealth</h3><p>Love, family and happiness are more important than wealth. Money is secondary, an added bonus earned through hard work.</p></article>
+      <article class="note rv" style="--c:var(--t1);--r:-1deg;--d:.1s"><h3>The significance of friends</h3><p>Friends are a “second family” who offer trust, joy and companionship. They are an emotional outlet and give guidance when family cannot.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="matters">
+  <div class="wrap">
+    <h2 class="rv">Why it matters</h2>
+    <div class="wg">
+      <div class="card rv" style="--k:#ff6b5b"><h3>Relevance today</h3><p>We are constantly connected online, yet many people feel unheard or lonely. Study, work pressure and screen time can crowd out meaningful conversation. Healthy relationships need attention and practice.</p></div>
+      <div class="card rv" style="--k:#3fbf7f;--d:.1s"><h3>Learning outcomes</h3><ul class="outs"><li>Explain why relationships matter to well-being</li><li>Tell empathy apart from sympathy</li><li>Listen without interrupting or judging</li><li>Set and respect boundaries</li><li>See how trust and gratitude strengthen relationships</li></ul></div>
+      <div class="card rv" style="--k:#2bb8d6"><h3>Personal growth</h3><p>Building this stall helped us reflect on our own relationships, listen patiently, communicate clearly, appreciate others, and grow in confidence and teamwork.</p></div>
+      <div class="card rv" style="--k:#ff8a2a;--d:.1s"><h3>Contribution to society</h3><p>Listening, empathy and respect for boundaries help people handle conflict better and build trusting, inclusive communities.</p></div>
+    </div>
+    <p class="closing hand rv">Change begins with the self and reaches society.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap fg">
+    <div><p style="color:var(--ink);font-weight:800;font-size:18px">Human Connection Lab</p><p>Self and Society, Module 6: Relationships</p></div>
+    <p>The Inner-to-Outer Journey</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* hero title split */
+const h1=$('#h1');
+h1.innerHTML=h1.textContent.split(' ').map((w,i)=>`<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+
+/* scroll progress + active nav */
+const bar=$('#bar'),navs=$$('.links a');
+const onScroll=()=>{const h=document.documentElement;bar.style.transform=`scaleX(${h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)})`};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)navs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['home','about','topics','poster','matters'].forEach(id=>secIO.observe($('#'+id)));
+
+/* counters */
+const count=el=>{const to=+el.dataset.to,suf=el.dataset.suf||'',from=to>1000?to-60:0,t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/1400),e=1-(1-p)**3;el.textContent=Math.round(from+(to-from)*e)+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+
+/* entrance reveal */
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');revIO.unobserve(e.target);if(!RM)$$('.num',e.target).forEach(count)}),{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+$$('.rv').forEach(el=>revIO.observe(el));
+
+/* shader */
+const fig=$('#fig'),cv=$('#cv'),gl=cv.getContext('webgl',{antialias:true,alpha:false});
+const DER=gl&&gl.getExtension('OES_standard_derivatives');
+let gatherOn=false;
+if(gl){
+  fig.classList.add('gl');
+  const vs=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+  const fs=(DER?'#extension GL_OES_standard_derivatives : enable\n':'')+`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform vec3 P[6];uniform vec3 C[6];uniform vec3 BG;uniform vec3 INK;uniform float T;
+  void main(){vec2 uv=gl_FragCoord.xy/R.y;float f=0.;vec3 c=vec3(0.);float w=0.;
+  for(int i=0;i<6;i++){vec2 d=uv-P[i].xy;float k=P[i].z*P[i].z/(dot(d,d)+1e-4);f+=k;float kc=min(k,6.);float k2=kc*kc;float kk=k2*k2*k2;c+=C[i]*kk;w+=kk;}
+  c/=max(w,1e-5);
+  float px=${DER?'fwidth(f)':'.012*f'};
+  float a=clamp((f-1.)/px+.5,0.,1.);
+  float edge=1.-clamp(abs(f-1.)/px-.9,0.,1.);
+  float hi=smoothstep(1.4,4.,f);
+  vec3 col=mix(BG,c,a);
+  col=mix(col,col+.08,hi*a);
+  col=mix(col,INK,edge*.85);
+  gl_FragColor=vec4(col,1.);}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){fig.classList.remove('gl');cv.hidden=true}gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pr,n);const uR=U('R'),uP=U('P'),uC=U('C'),uBG=U('BG'),uINK=U('INK'),uT=U('T');
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  const LIGHT=['#ff6b5b','#f2b631','#3fbf7f','#2bb8d6','#9b3d6e','#ff8a2a'],DARK=['#ff6b5b','#f2b631','#3fbf7f','#2bb8d6','#c25a91','#ff8a2a'];
+  const rgb=s=>(s.match(/\d+(\.\d+)?/g)||[0,0,0]).slice(0,3).map(v=>v/255);
+  let W=1,H=1,asp=1;
+  const balls=Array.from({length:6},(_,i)=>({x:0,y:.5,r:.115+.03*Math.sin(i*2.3)}));
+  const ptr={x:0,y:0,until:0},P=new Float32Array(18);
+  function draw(now){
+    const t=now/1000,on=gatherOn||now<ptr.until,auto=RM?0:Math.max(0,Math.sin(t*.38))**4*.55,cx=asp*.5,cy=.5;
+    balls.forEach((b,i)=>{
+      let hx=asp*(.12+.76*i/5)+Math.sin(t*.31+i*1.9)*asp*.07,hy=.5+.2*Math.sin(i*1.7+t*.45)+.06*Math.cos(t*.7+i*2.1);
+      hx+=(cx-hx)*auto;hy+=(cy-hy)*auto;
+      if(on){const pt=now<ptr.until,tx=pt?ptr.x:cx,ty=pt?ptr.y:cy;hx+=(tx+(i-2.5)*.045-hx)*.82;hy+=(ty+Math.sin(i*2.4)*.05-hy)*.82}
+      const k=RM?1:.045;b.x+=(hx-b.x)*k;b.y+=(hy-b.y)*k;P.set([b.x,b.y,b.rr],i*3)});
+    gl.uniform3fv(uP,P);gl.uniform1f(uT,RM?0:t%10);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  const theme=()=>{const cs=getComputedStyle(document.body),bg=rgb(cs.backgroundColor),dark=bg[0]+bg[1]+bg[2]<1.2;
+    gl.uniform3fv(uBG,bg);gl.uniform3fv(uINK,rgb(cs.color));gl.uniform3fv(uC,new Float32Array((dark?DARK:LIGHT).flatMap(hex)));draw(performance.now())};
+  const size=()=>{let d=Math.min(devicePixelRatio||1,3);const cw=fig.clientWidth,ch=fig.clientHeight;if(cw*ch*d*d>4.2e6)d=Math.sqrt(4.2e6/(cw*ch));W=cv.width=Math.round(cw*d);H=cv.height=Math.round(ch*d);asp=W/H;gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H);
+    const sc=Math.min(1.15,Math.max(.72,asp*.62));balls.forEach((b,i)=>{b.rr=b.r*sc;if(!b.x)b.x=asp*(.12+.76*i/5)})};
+  let vis=true,raf=0;
+  const loop=now=>{draw(now);raf=vis?requestAnimationFrame(loop):0};
+  const figRO=new ResizeObserver(()=>{size();draw(performance.now())});figRO.observe(fig);
+  const figIO=new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis&&!raf&&!RM)raf=requestAnimationFrame(loop)});figIO.observe(fig);
+  const mv=e=>{const r=fig.getBoundingClientRect();ptr.x=(e.clientX-r.left)/r.height;ptr.y=1-(e.clientY-r.top)/r.height;ptr.until=performance.now()+(e.pointerType==='mouse'?900:2600);if(RM)draw(ptr.until-1)};
+  fig.addEventListener('pointermove',mv);fig.addEventListener('pointerdown',mv);
+  const themeMO=new MutationObserver(theme);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
+  size();theme();
+  $('#gather').addEventListener('click',e=>{gatherOn=!gatherOn;const b=e.currentTarget;b.setAttribute('aria-pressed',gatherOn);b.textContent=gatherOn?'Let them drift apart':'Bring everyone together';if(RM)draw(performance.now())});
+}else{$('#gather').hidden=true}
+
+/* quizzes */
+const Q={
+ emp:{label:'Which reply shows empathy?',items:[
+  {q:'“I failed my test even though I studied all week.”',o:[['At least it’s only one test.',0,'“At least” rushes past the hurt and makes it smaller.'],['Maybe you should study smarter next time.',0,'Advice this early sounds like judgement.'],['That sounds really disappointing after all that work. Want to talk about it?',1,'It names the feeling and leaves room for them to share.']]},
+  {q:'“My best friend made new friends in college and barely texts me now.”',o:[['Honestly, that happens to everyone.',0,'Maybe true, but it skips over how they feel right now.'],['That must feel lonely. Do you miss how things were?',1,'You acknowledge the feeling, then gently get curious.'],['Just forget them, make new friends too.',0,'Quick fixes can feel like being brushed off.']]},
+  {q:'“I’m nervous about living in the hostel, away from home.”',o:[['You’ll be fine, don’t worry.',0,'Kind, but it tells them not to feel what they feel.'],['I moved twice and it was way harder for me.',0,'This turns the conversation toward you.'],['Being away from home can feel scary. What worries you most?',1,'You validate the fear and invite them to say more.']]}]},
+ lis:{label:'Who is really listening?',items:[
+  {q:'“I’ve been so tired lately, between assignments and calls from home.”',o:[['Same, I’m exhausted too.',0,'Relatable, but the focus jumps to you.'],['So you’re juggling assignments and home, and there’s no time left to rest?',1,'Reflecting back shows you actually heard them.'],['*checks phone* Mm-hmm.',0,'Half attention is felt immediately.']]},
+  {q:'“I don’t know if I should tell my parents about my marks.”',o:[['Just tell them, it’s fine.',0,'A quick answer closes the conversation.'],['What part of telling them feels hardest?',1,'A follow-up question helps them think out loud.'],['Did you watch the match last night?',0,'Changing the topic says “this isn’t important”.']]},
+  {q:'“Group projects stress me out because I always end up…”',o:[['…doing everything? Same.',0,'Finishing their sentence means you stopped listening.'],['(Wait.) …“doing all the work.” It sounds unfair. Is that right?',1,'You let them finish, summarised, and checked.'],['Group projects are easy, honestly.',0,'Dismissing their experience shuts them down.']]}]},
+ bnd:{label:'Healthy, or crossing a line?',two:1,items:[
+  {q:'“I need to study now. Can we talk at 8?”',a:1,f:'Clear, kind, and it offers another time. A model boundary.'},
+  {q:'“If you really cared, you’d share your password with me.”',a:0,f:'Using guilt to get into your privacy is pressure, not care.'},
+  {q:'“I’m happy to help you study, but I won’t write your assignment for you.”',a:1,f:'Helpful and honest about the limit.'},
+  {q:'Reading a roommate’s messages on their phone without asking.',a:0,f:'Privacy is a boundary even between close friends.'},
+  {q:'“I need some time alone today. Can we catch up tomorrow?”',a:1,f:'Asking for space kindly protects the relationship.'}]}};
+$$('[data-quiz]').forEach(el=>{
+  const d=Q[el.dataset.quiz];let i=0,sc=0;
+  const items=d.items.map(it=>it.o?it:{q:it.q,o:[['Healthy',it.a,it.f],['Crosses a line',1-it.a,it.f]]});
+  const render=()=>{const it=items[i];el.innerHTML=`<div class="qh"><span>${d.label}</span><span>${i+1} of ${items.length}</span></div><p class="bub">${it.q}</p><div class="opts${d.two?' two':''}">${it.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${o[0]}</button>`).join('')}</div><p class="fb" aria-live="polite"></p><div class="qn"><button class="btn" type="button" hidden>Next</button></div>`};
+  el.addEventListener('click',e=>{
+    const o=e.target.closest('.opt'),nx=e.target.closest('.qn .btn:not([data-r])');
+    if(o&&!o.disabled){const it=items[i],k=+o.dataset.k,ok=it.o[k][1];if(ok)sc++;
+      $$('.opt',el).forEach((b,j)=>{b.disabled=true;if(it.o[j][1])b.classList.add('ok');else if(j===k)b.classList.add('no')});
+      $('.fb',el).innerHTML=(ok?'<b>Yes. </b>':'<i>Not quite. </i>')+it.o[k][2];
+      const n=$('.qn .btn',el);n.hidden=false;n.textContent=i<items.length-1?'Next':'See result';n.focus({preventScroll:true})}
+    else if(nx){if(i<items.length-1){i++;render()}else{el.innerHTML=`<div class="qh"><span>${d.label}</span><span>Done</span></div><p class="bub">${sc} of ${items.length} spot on.</p><p class="fb">${sc===items.length?'You read people well. Now try it on someone today.':'Every miss is a lesson. These are skills, and skills grow with practice.'}</p><div class="qn"><button class="btn solid" type="button" data-r>Try again</button></div>`}}
+    else if(e.target.closest('[data-r]')){i=0;sc=0;render()}
+  });
+  render();
+});
+
+/* reflect boxes */
+const refs=store.get('hcl-ref',{});
+$$('[data-ref]').forEach(t=>{t.value=refs[t.id]||'';t.addEventListener('input',()=>{refs[t.id]=t.value;store.set('hcl-ref',refs)})});
+
+/* trust jar */
+const jar=$('#jar'),cols=['#ff6b5b','#f2b631','#3fbf7f','#2bb8d6','#c25a91','#ff8a2a'];
+let marbles=Array.from({length:9},(_,i)=>cols[i%6]),seed=7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const JIT=Array.from({length:60},()=>[rnd()*3-1.5,rnd()*2-1]);
+const pos=n=>{let r=0,c=n;while(c>=(r%2?7:8)){c-=r%2?7:8;r++}return[52+c*19+(r%2?9.5:0)+JIT[n][0],266-r*17+JIT[n][1]]};
+const glass=`<path d="M78 20h84v22c0 6 4 10 12 16 14 10 26 24 26 48v156c0 14-10 24-24 24H64c-14 0-24-10-24-24V106c0-24 12-38 26-48 8-6 12-10 12-16z" fill="var(--c)" fill-opacity=".5" stroke="var(--ink)" stroke-width="3"/><rect x="70" y="8" width="100" height="16" rx="6" fill="var(--ink)"/><path d="M58 120v120" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>`;
+const jarMsg=n=>n<5?'Trust feels fragile here. Small, steady acts refill it.':n<15?'Growing. Keep showing up.':n<30?'Strong. This friendship can handle a hard day.':'Full to the brim. That took a lot of small moments.';
+const renderJar=(fresh=-1)=>{jar.innerHTML=glass+marbles.map((c,i)=>{const[x,y]=pos(i);return`<circle class="m${fresh>=0&&i>=fresh?' drop':''}" cx="${x}" cy="${y}" r="9" fill="${c}" stroke="var(--ink)" stroke-width="1.5"/>`}).join('');$('#cnt').textContent=marbles.length;$('#jmsg').textContent=jarMsg(marbles.length)};
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('.act');if(!b)return;const v=+b.dataset.v;
+  if(v>0){if(marbles.length>=56)return;marbles.push(cols[(rnd()*6)|0]);renderJar(marbles.length-1)}
+  else{const ms=$$('.m',jar),k=Math.min(-v,marbles.length);ms.slice(ms.length-k).forEach((m,j)=>{m.style.transitionDelay=j*50+'ms';m.classList.add('out')});setTimeout(()=>{marbles=marbles.slice(0,marbles.length-k);renderJar()},RM?0:650)}});
+renderJar();
+
+/* gratitude picker */
+const thx=$('#thx'),plan=$('#plan');
+thx.addEventListener('click',e=>{const b=e.target.closest('.act');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+  const s=$$('[aria-pressed=true]',thx).map(x=>x.textContent);
+  plan.textContent=!s.length?'Pick a few people you rarely thank.':'Today I’ll thank '+(s.length<2?s[0]:s.slice(0,-1).join(', ')+' and '+s.at(-1))+'.'});
+
+}
+</script>
+</body>
+</html>
